@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart A4 Label Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PDF and ZIP Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box !important;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #020617;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0 !important; }
+      html, body { 
+        margin: 0 !important; 
+        padding: 0 !important; 
+        width: 210mm !important; 
+        height: 297mm !important; 
+        background: white !important; 
+        -webkit-print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-after: always !important;
+        page-break-before: avoid !important;
+        overflow: hidden !important;
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: white !important;
+        transform: none !important;
+      }
+      .page-container { margin: 0 !important; padding: 0 !important; height: auto !important; width: auto !important; }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; border: 2px solid #0f172a; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* The actual A4 Sheet */
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: white !important;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      display: block;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    /* Scaling logic for responsive preview */
+    .page-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      height: 310mm;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    @media (max-width: 1024px) {
+      .a4-page {
+        transform: scale(0.7);
+        transform-origin: top center;
+      }
+      .page-container { height: calc(297mm * 0.7 + 40px); }
+    }
+
+    @media (max-width: 768px) {
+      .a4-page {
+        transform: scale(0.48);
+        transform-origin: top center;
+      }
+      .page-container { height: calc(297mm * 0.48 + 30px); }
+    }
+
+    @media (max-width: 500px) {
+      .a4-page {
+        transform: scale(0.4);
+        transform-origin: top center;
+      }
+      .page-container { height: calc(297mm * 0.4 + 20px); }
+    }
+
+    @media (max-width: 380px) {
+      .a4-page {
+        transform: scale(0.35);
+        transform-origin: top center;
+      }
+      .page-container { height: calc(297mm * 0.35 + 20px); }
+    }
+
+    /* Normalization for Capture */
+    .a4-page.is-capturing {
+      transform: none !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+    }
+    
+    .a4-grid-container {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      background: white !important;
+    }
+
+    .preview-container {
+      padding: 40px 0 !important;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar-mobile {
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar-mobile.closed {
+      transform: translateX(-100%);
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-slate-950 min-h-screen">
+  <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
